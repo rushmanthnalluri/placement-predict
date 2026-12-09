@@ -41,7 +41,7 @@ def test_train_benchmark_console_rendered(client):
     body = client.get("/train").get_data(as_text=True)
     assert "Best performing model" in body
     assert "Gradient Boosting" in body
-    assert body.count('class="check-input bench-check"') == 3
+    assert body.count('class="check-input bench-check"') == 4
     assert 'id="benchRun"' in body
     assert 'id="benchFresh"' in body
     assert "Brier" in body

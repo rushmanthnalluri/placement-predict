@@ -1,7 +1,7 @@
 """Model training, evaluation, benchmarking, and inference for the pipeline.
 
-Trains three classifiers on the active dataset — a logistic-regression
-baseline, a random forest, and a gradient-boosted ensemble — behind a sealed
+Trains four classifiers on the active dataset — a logistic-regression
+baseline, a random forest, a gradient-boosted ensemble, and XGBoost — behind a sealed
 80/20 stratified split (seed 42), picks the champion by cross-validated
 ROC-AUC on the training split, and caches the JSON-safe evaluation bundle
 plus every fitted candidate, so the training page, the benchmark API, and
@@ -37,6 +37,7 @@ from sklearn.ensemble import (
     RandomForestClassifier,
 )
 from sklearn.linear_model import LogisticRegression
+from xgboost import XGBClassifier
 from sklearn.metrics import (
     accuracy_score, brier_score_loss, confusion_matrix, f1_score, log_loss,
     mean_absolute_error, precision_score, r2_score, recall_score,
@@ -91,6 +92,16 @@ MODEL_REGISTRY = OrderedDict([
         "needs_scaling": False,
         "settings": "default depth · lr 0.1",
         "note": "shallow sequential trees — corrects residual bias",
+    }),
+    ("xgboost", {
+        "name": "XGBoost",
+        "factory": lambda: XGBClassifier(
+            n_estimators=200, max_depth=6, learning_rate=0.1,
+            subsample=0.8, colsample_bytree=0.8, random_state=SEED,
+            n_jobs=2, eval_metric="logloss", verbosity=0),
+        "needs_scaling": False,
+        "settings": "200 estimators · depth 6 · lr 0.1",
+        "note": "extreme gradient boosting — strong baseline for tabular data",
     }),
 ])
 MODEL_KEYS = list(MODEL_REGISTRY)

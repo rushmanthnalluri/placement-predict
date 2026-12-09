@@ -27,8 +27,8 @@ def test_champion_is_gradient_boosting(model_bundle):
 
 
 @pytest.mark.slow
-def test_cv_auc_reported_for_all_three_models(model_bundle):
-    assert len(model_bundle["models"]) == 3
+def test_cv_auc_reported_for_all_four_models(model_bundle):
+    assert len(model_bundle["models"]) == 4
     for entry in model_bundle["models"]:
         assert 0.5 < entry["cv_auc_mean"] <= 1.0
 
@@ -71,7 +71,7 @@ def test_champion_matches_best_of_benchmark(model_bundle):
     result = model.benchmark(app_module.DEFAULT_DATASET)
     assert result["ok"] is True
     assert result["source"] == "cached_evaluation"
-    assert len(result["models"]) == 3
+    assert len(result["models"]) == 4
     assert result["best"]["name"] == model_bundle["best"]
     assert result["overall_best"]["name"] == model_bundle["best"]
 

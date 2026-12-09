@@ -118,14 +118,14 @@ def test_api_predict_model_failure_is_json(client, monkeypatch):
 def test_api_predict_with_each_model(client):
     profile = {"CGPA": 9.2, "MockInterviewScore": 88, "CodingTestScore": 85}
     seen = {}
-    for key in ["logistic_regression", "random_forest", "gradient_boosting"]:
+    for key in ["logistic_regression", "random_forest", "gradient_boosting", "xgboost"]:
         resp = client.post("/api/predict", json={**profile, "model": key})
         assert resp.status_code == 200
         body = resp.get_json()
         assert body["model_key"] == key
         seen[key] = body
     # each response genuinely names a different fitted model with its own AUC
-    assert len({b["model"] for b in seen.values()}) == 3
+    assert len({b["model"] for b in seen.values()}) == 4
     assert seen["gradient_boosting"]["roc_auc"] != seen["logistic_regression"]["roc_auc"]
 
 
@@ -149,7 +149,7 @@ def test_api_predict_unknown_model_rejected(client):
     body = resp.get_json()
     assert "Unknown model" in body["error"]
     assert body["valid_models"] == [
-        "logistic_regression", "random_forest", "gradient_boosting", "best",
+        "logistic_regression", "random_forest", "gradient_boosting", "xgboost", "best",
     ]
 
 
@@ -163,7 +163,7 @@ def test_api_benchmark_all_models(client):
     body = resp.get_json()
     assert body["ok"] is True
     assert body["source"] == "cached_evaluation"
-    assert len(body["models"]) == 3
+    assert len(body["models"]) == 4
     assert body["best"]["name"] == "Gradient Boosting"
     assert body["overall_best"]["name"] == "Gradient Boosting"
     assert body["split"]["test"] == 10_000
@@ -224,7 +224,7 @@ def test_api_benchmark_subset(client):
 def test_api_benchmark_empty_body_benchmarks_all(client):
     resp = client.post("/api/benchmark")  # no body at all
     assert resp.status_code == 200
-    assert len(resp.get_json()["models"]) == 3
+    assert len(resp.get_json()["models"]) == 4
 
 
 def test_api_benchmark_busy_is_rate_limited(client, monkeypatch):
